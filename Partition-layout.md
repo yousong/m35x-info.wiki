@@ -63,3 +63,31 @@ Enum defs in `include/linux/bootinfo.h`.
 	    PART_RESERVED2,
 	    PART_MAX,
 	};
+
+`adb shell` output
+
+	shell@mx3:/ $ cat /proc/partitions
+	major minor  #blocks  name
+
+	 179        0   15388672 mmcblk0
+	 179        1    1572864 mmcblk0p1
+	 179        2     524288 mmcblk0p2
+	 179        3   12570624 mmcblk0p3
+	 179        4     524288 mmcblk0p4
+	 259        0          1 mmcblk0p12					// 5 + PART_REC_PRIV = 12
+	shell@mx3:/ $ mount
+	rootfs / rootfs ro,relatime 0 0
+	tmpfs /dev tmpfs rw,nosuid,relatime,mode=755 0 0
+	devpts /dev/pts devpts rw,relatime,mode=600 0 0
+	proc /proc proc rw,relatime 0 0
+	sysfs /sys sysfs rw,relatime 0 0
+	none /acct cgroup rw,relatime,cpuacct 0 0
+	none /sys/fs/cgroup tmpfs rw,relatime,mode=750,gid=1000 0 0
+	tmpfs /mnt/asec tmpfs rw,relatime,mode=755,gid=1000 0 0
+	tmpfs /mnt/obb tmpfs rw,relatime,mode=755,gid=1000 0 0
+	none /dev/cpuctl cgroup rw,relatime,cpu 0 0
+	/dev/block/by-name/system /system ext4 ro,relatime,data=ordered 0 0
+	/dev/block/by-name/cache /cache ext4 rw,nosuid,nodev,noatime,nomblk_io_submit,errors=panic,data=ordered 0 0
+	/dev/block/by-name/userdata /data ext4 rw,nosuid,nodev,noatime,nomblk_io_submit,noauto_da_alloc,errors=panic,data=ordered 0 0
+	/dev/block/by-name/custom /custom ext4 ro,relatime,norecovery 0 0
+	debugfs /sys/kernel/debug debugfs rw,relatime 0 0
