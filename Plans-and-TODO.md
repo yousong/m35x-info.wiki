@@ -8,6 +8,9 @@ TODO:
 1. How TrustZone works.  What will happen if we missed this part
 
 ## Publish scripts and annotated assemly
+
+1. Tool for unpacking and packing firmwares
+
 ## Make a firmware
 
 Possible choices
