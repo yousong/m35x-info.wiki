@@ -1,0 +1,26 @@
+## Ways to run our own code
+
+1. Use `eng` or `oversea` uboot
+2. Patch `user` uboot
+
+TODO:
+
+1. How TrustZone works.  What will happen if we missed this part
+
+## Publish scripts and annotated assemly
+## Make a firmware
+
+Possible choices
+
+1. Chromium OS
+2. Fedora
+
+Failsafe: boot into recovery from U-Boot and make fixup from there
+
+Key functions and features
+
+0. Display and touch control
+1. WiFi connection
+2. big.LITTLE arch and 8 cores
+3. Media play
+4. Camera
