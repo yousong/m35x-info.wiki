@@ -2,7 +2,7 @@
 
 m35x uses eMMC as the main storage.  eMMC spec divides the storage as boot area and user area.
 
-The boot area will be available in recovery mode as `/dev/block/mmcblk0boot0`.  That boot area of size at least 1MB and contains bl, bl2, uboot, tzsw code.
+The boot area will be available in recovery mode as `/dev/block/mmcblk0boot0`.  That boot area of size at least 1MB and contains bl1, bl2, uboot, tzsw code.
 
 The user area is partitioned with 2 schemes.  First there sits at the first sector of this area a DOS-style partition table.  They define 4 partitions `/dev/block/mmcblk0p[1-4]` each for `/system`, `/cache`, `/userdata`, `/custom`.  Then we also have additional partition info passed from uboot through arm ATAG mechanism.  These are partitions for kernel, ramdisk, recovery, logo, device-unique private info, etc.
 
