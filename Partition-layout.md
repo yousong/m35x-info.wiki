@@ -10,6 +10,16 @@ Partitions defined by uboot actually sits before those for `/system`, `/cache`, 
 
 ## MX3 Flyme OS 4.5.7.1A.cn
 
+### boot area
+
+	byte_offset		sector_offset		name
+	0000			0			bl1		encrypted signed, code not available
+	3c00			30			bl2		signed, SPL, code not available
+	7c00			62			uboot
+	59c00			718			tzsw		signed, code not available
+									a library, called with `smc`
+
+### user area
 The following is a partition layout for `/system`, `/cache` etc.  The table are parsed by `block/partitions/check.c:check_partition()`
 
 	start_sec		sec_count		mount_point		block_cnt
