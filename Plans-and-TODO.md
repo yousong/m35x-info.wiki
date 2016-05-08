@@ -9,12 +9,24 @@ TODO:
 
 ## Publish scripts and annotated assemly
 
+Main system
+
+1. How did it decide to download `update.bin` or `update.zip`
+2. When was it decrypted
+3. How the downloaded firmware was verified
+4. How the main system communicates with bootloader and recovery
+
+Bootloader
+
 1. Tool for unpacking and packing firmwares ([mkmzupdate](https://github.com/yousong/mkmzupdate))
 2. Tool for annotating assembly output with .rodata xref
 3. Tool for manipulating firmware files
-3. Assembly code of uboot2
-4. Assembly code of updater-binary
-5. Assembly code of machine_match
+4. Assembly code of uboot2
+
+Recovery
+
+5. Assembly code of updater-binary
+6. Assembly code of machine_match
 
 ## Make a firmware
 
