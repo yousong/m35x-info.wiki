@@ -1,0 +1,89 @@
+`struct bootinfo` definition taken from m35x kernel code `include/linux/bootinfo.h`
+
+     33 struct bootinfo {
+     34         u32             info_version;                   // 1/2/3/4/..
+     35         struct          part_info part[32];             // partition layout, null terminal
+     36         char            uboot_version[64];              // uboot string version
+     37         char            build_variant[16];              // eng/user/oversea/..
+     38         u8              not_signed_check;               // signed check, 0 means check the signature
+     39         u8              board_version;                  // defined by ID1-3 GPIO pin
+     40 };
+
+
+Each `struct part_info` has 2 4-byte members: `start_sec` and `sec_count`.  Then we have the following `offsetof` info
+
+    info_version        0
+    part_info           4
+    uboot_version       260 = 4 + 8 * 32
+    build_variant       324 = 260 + 64
+    not_signed_check    340 = 314 + 16
+    board_version       341
+
+`struct bootinfo` is most likely a partially initialized global variable in the source code.  Member `not_signed_check` and `board_version` will be detected at runtime.
+
+`info_version` is `1` at the moment.
+
+`part[]` content is detailed in [Partition-layout](https://github.com/yousong/m35x-info/wiki/Partition-layout).
+
+`uboot_version` is a human-readable string like `U-Boot 2012.07-ged6d281 (Apr 11 2014) for M35X-W release`
+
+`build_variant` will be available as `/proc/uboot_version`.  It will be used to decide which uboot to use when doing ota update.  See [Bootloader](https://github.com/yousong/m35x-info/wiki/Bootloader) for details
+
+`not_signed_check`, the value of this field will be decided at runtime and uboot will check signature of recovery, kernel, etc. if this field is `0`
+
+`board_version`, a 3-bit value decided by reading from 3 different gpio pins
+
+## `board_version`
+
+Bootloader
+
+    # pull none
+    s5p_gpio_set_pull(0x14000000, 4, 0)
+    s5p_gpio_set_pull(0x14000000, 0, 0)
+    s5p_gpio_set_pull(0x140000a0, 0, 0)
+
+    # direction input
+    s5p_gpio_cfg_pin(0x14000000, 4, 0)
+    s5p_gpio_cfg_pin(0x14000000, 0, 0)
+    s5p_gpio_cfg_pin(0x140000a0, 0, 0)
+
+    # get value
+    id1 = s5p_gpio_get_value(0x14000000, 4, 0)
+    id2 = s5p_gpio_get_value(0x14000000, 0, 0)
+    id3 = s5p_gpio_get_value(0x140000a0, 0, 0)
+
+    board_version = (id3 << 2) | (id2 << 1) | id1
+
+`arch/arm/mach-exynos/mach-m6x.c:m6x_init_board_version()` in m35x kernel code
+
+## `not_signed_check`
+
+Bootloader
+
+    int val_not_signed_check() {
+        char buf[1024];
+        struct bootinfo *bi = (struct bootinfo *)0x43e27814;
+        struct mmc *mmc = find_mmc_device(0);
+        int start_sec;
+
+        start_sec = bi.part_info[PART_PRIVATE].start_sec + 36
+        mmc->block_read(0, start_sec, 2, buf)
+        if (memcmp(buf, bi+1, 64)) {
+            return 0;
+        } else {
+            int v = *(int *)&buf[68];
+
+            if (v >= 1) {
+                return 0;
+            } else {
+                return 1;
+            }
+        }
+    }
+
+It's 128 'Z' in uboot .data section.  It's all zero in in `PART_PRIVATE`.  So it looks like `not_signed_check` will always have `0` assigned.
+
+We can patch the call to an instruction like the following
+
+    ➜  ~ rasm2 -a arm 'mov r0, #1'
+    0100a0e3
