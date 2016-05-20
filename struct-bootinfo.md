@@ -119,3 +119,60 @@ This check will be done before erasing/flashing from the uboot console.
             }
         }
     }
+
+## `security_check()`, `check_signature()`
+
+`security_check()` is the 1st function called in `do_bootz()` and will stuck into a dead loop when the check fails.
+
+	void security_check() {
+		struct bootinfo *bi = get_bootinfo();
+		if (bi->not_signed_check) {
+            printf("signature check disabled, bootloader had been unlocked\n");
+            return;
+        }
+
+        # kernel load address, kernel size
+        if (mz_check_signature(0x40008000, 0x800000) != 0) {
+            printf("Kernel Integrity check fail\nSystem Halt...");
+            while(1);
+        }
+        printf("Kernel Integrity check success.\n");
+
+        # rootfs load address, rootfs size
+        # NOTE: ramdisk-uboot.img is of size 1MB, though it's 10MB defined in bi->part[PART_RAMDISK].sec_count
+        if (mz_check_signature(0x42000000, 0x100000) != 0) {
+            printf("rootfs Integrity check fail\n");
+            while(1);
+        }
+        printf("rootfs Integrity check success.\n");
+	}
+
+    int mz_signature_done = 0;
+    int mz_check_signature(char *data, int size) {
+        char buf_cmd[64];
+        int rv;
+
+		struct bootinfo *bi = get_bootinfo();
+		if (bi->not_signed_check) {
+            printf("signature check disabled, bootloader had been unlocked\n");
+            mz_signature_done = 1;
+            return 0;
+        }
+
+        run_command("emmc open 0", 0);
+        # movi read zero fwbl1 0 0x400000000
+        sprintf(buf_cmd, "movi r z f 0 0x%x", 0x40000000);
+        run_command(buf_cmd, 0);
+        run_command("emmc close 0", 0);
+
+        # SB23_CONTEXT is the same as SB20_CONTEXT with SB20_HMAC_SHA1_LEN == 32
+        # Google for libsecureboot_u-boot_v23.txt and objdump -d it if we want to know the details
+        rv = sb_check_signature((SB23_CONTEXT *)0x40003800, data, size-256, data+size-256, 256);
+        if (rv != 0) {
+            printf("Integrity check fail(0x%X)", rv);
+            return -1;
+        }
+
+        mz_signature_done = 1;
+        return rv;
+    }
