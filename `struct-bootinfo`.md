@@ -71,12 +71,13 @@ Bootloader
         if (memcmp(buf, bi+1, 64)) {
             return 0;
         } else {
+            # not_signed_check
             int v = *(int *)&buf[68];
 
             if (v >= 1) {
-                return 0;
-            } else {
                 return 1;
+            } else {
+                return 0;
             }
         }
     }
@@ -87,3 +88,34 @@ We can patch the call to an instruction like the following
 
     ➜  ~ rasm2 -a arm 'mov r0, #1'
     0100a0e3
+
+## `is_system_locked()`
+
+This check will be done before erasing/flashing from the uboot console.
+
+    int is_system_locked() {
+        char buf[1024];
+        struct bootinfo *bi = get_bootinfo();
+        struct mmc *mmc = find_mmc_device(0);
+        int start_sec;
+
+        if (!mmc) {
+            printf("%s: Can't find MMC %d", __func__, 0);
+            return 0;
+        }
+
+        start_sec = bi.part_info[PART_PRIVATE].start_sec + 34
+        mmc->block_read(0, start_sec, 2, buf)
+        if (memcmp(buf, bi+2, 64)) {
+            return 0;
+        } else {
+            # system_locked
+            int v = *(int *)&buf[68];
+
+            if (v >= 1) {
+                return 1;
+            } else {
+                return 0;
+            }
+        }
+    }
